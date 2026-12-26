@@ -1,0 +1,2 @@
+# Ask systemd to reconcile the requested charge limit on AC transitions.
+SUBSYSTEM=="power_supply", ACTION=="change", ATTR{type}=="Mains", TEST=="/var/lib/opticharge/limit", RUN+="/usr/bin/systemctl --no-block start opticharge-ac.service"

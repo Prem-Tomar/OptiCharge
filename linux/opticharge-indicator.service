@@ -1,0 +1,12 @@
+[Unit]
+Description=OptiCharge battery menu
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+
+[Service]
+ExecStart=/usr/lib/opticharge/indicator.py
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=graphical-session.target

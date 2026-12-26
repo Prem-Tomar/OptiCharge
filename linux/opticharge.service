@@ -1,0 +1,16 @@
+[Unit]
+Description=Restore the OptiCharge battery limit
+ConditionPathExists=/var/lib/opticharge/limit
+After=systemd-modules-load.service local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/opticharge/control.py restore
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full
+TimeoutStartSec=25s
+
+[Install]
+WantedBy=multi-user.target

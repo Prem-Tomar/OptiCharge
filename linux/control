@@ -1,0 +1,10 @@
+Package: opticharge
+Version: 1.2.0~rc1
+Architecture: native
+Section: utils
+Priority: optional
+Maintainer: OptiCharge local build <local@localhost.invalid>
+Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0, gir1.2-gtk-3.0, gir1.2-ayatanaappindicator3-0.1, pkexec, systemd, udev
+Description: Desktop charge limit control for ASUS laptops
+ Choose a daily ceiling between 40 and 100 percent, schedule occasional
+ top-ups and restore the daily limit after boot and system sleep.

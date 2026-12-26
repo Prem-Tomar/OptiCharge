@@ -1,0 +1,10 @@
+[Unit]
+Description=Check OptiCharge schedule and return to normal after a top-up
+
+[Timer]
+OnCalendar=*-*-* *:00/2:00
+AccuracySec=15s
+Unit=opticharge-ac.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+case "$1" in
+    remove|purge)
+        if [ -d /run/systemd/system ]; then
+            systemctl stop opticharge-ac.timer opticharge-ac.service opticharge.service 2>/dev/null || true
+        fi
+        rm -f /var/lib/opticharge/limit /var/lib/opticharge/lock
+        rmdir /var/lib/opticharge 2>/dev/null || true
+        if [ -d /run/systemd/system ]; then
+            systemctl daemon-reload || true
+            udevadm control --reload-rules || true
+        fi
+        ;;
+esac

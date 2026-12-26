@@ -1,0 +1,11 @@
+[Unit]
+Description=Check OptiCharge schedule and battery status
+ConditionPathExists=/var/lib/opticharge/limit
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/opticharge/control.py reconcile
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full

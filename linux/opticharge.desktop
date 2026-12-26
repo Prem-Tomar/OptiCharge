@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=OptiCharge
+GenericName=Battery Charge Limit
+Comment=Choose a charging limit for your ASUS laptop
+Exec=/usr/bin/opticharge
+Icon=opticharge
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=battery;charge;ASUS;ZenBook;
+StartupNotify=true

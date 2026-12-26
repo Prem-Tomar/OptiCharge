@@ -1,0 +1,4 @@
+#!/bin/sh
+if [ "$1" = post ] && [ -f /var/lib/opticharge/limit ]; then
+    exec /usr/bin/systemctl --no-block start opticharge.service
+fi
