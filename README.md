@@ -3,47 +3,38 @@
 > [!WARNING]
 > **Use OptiCharge at your own risk.** As the device owner, you are responsible for checking compatibility and verifying that charging stops at the selected limit. Firmware or another power manager may ignore or override a request. OptiCharge is provided without warranty to the extent permitted by applicable law. See [GPLv3 sections 15–16](LICENSE).
 
-OptiCharge manages a daily charge ceiling and occasional higher charges. A small Rust executable makes the scheduling decisions on Windows, Linux and macOS. Each platform handles the desktop UI, battery readings and hardware requests locally.
+**2.0.0-alpha.1 · GPL-3.0-only · Local test build**
 
-**1.2.0-rc.1 · GPL-3.0-only** · This source distribution is a release candidate. Hardware support varies. Always verify the charging behavior of your own device before relying on it.
+OptiCharge sets a daily charging limit and offers temporary top-ups. The scheduler, hardware adapters and desktop interfaces are written in Rust. Each platform builds one executable. No Python, PowerShell runtime, embedded browser or cloud service is needed.
 
-| Platform | Interface and hardware | Start here |
+| Platform | Interface | Charging support |
 | --- | --- | --- |
-| Windows | WPF and PowerShell tray app for compatible ASUS laptops. Keeps the MyASUS charging preference aligned with the active target. | [Windows guide](windows/README.md) |
-| Linux | GTK desktop app and AppIndicator for ASUS laptops exposing a charge threshold. Ubuntu and systemd packaging. | [Linux guide](linux/README.md) |
-| macOS | Experimental Python menu bar app for Apple silicon MacBooks. Requires a separate compatible batt CLI and daemon for hardware control. | [Mac guide](macos/README.md) |
+| [Windows x64](windows/README.md) | Win32 window and tray | Compatible ASUS WMI driver with optional MyASUS preference sync |
+| [Linux](linux/README.md) | GTK 3 and Ayatana AppIndicator | Single ASUS system battery with a writable charge_control_end_threshold |
+| [macOS](macos/README.md) | Native AppKit menu bar | Experimental Apple silicon support via a separately configured [batt](https://github.com/charlie0129/batt) installation |
 
-## How the policy works
+## Getting started
 
-Save a daily limit from 40% to 100%. The suggested desk setting is 60%. The slider is a request to the hardware. Some models support fewer choices.
+Run `opticharge status` for a read-only report. A fresh profile opens in preview with a suggested **60%** daily limit. Move the slider between 40% and 100% and save only when ready to enable control. Avoid using multiple charge managers at once. A saved setting is a request to the platform. Check actual charging behavior.
 
-- Each cycle includes one 80% check on a randomly selected day from 15 through 25 and one full-charge check on day 45.
-- Automatic charging requires AC, a battery level from 50% through 70% inclusive, and a target higher than the daily limit. Failed eligibility skips the event.
-- Time spent offline counts. On return, an overdue full check supersedes an older 80% check. Each full check starts the next cycle.
-- A one-time 80% or 100% charge bypasses the calendar and eligibility band. The daily limit returns at the target, after disconnection, on reboot or after 12 hours, when detected. Existing charge can remain above the limit.
-- Pausing cancels a temporary target and preserves calendar dates. For desk use, consider pausing the scheduled top-ups and requesting them only ahead of time away from AC.
+**Estimated health** is the reported full-charge capacity divided by the battery's design capacity. It can exceed 100% and is independent of the current charge level.
+
+## Schedule
+
+- The first save starts a 45-day cycle. One 80% check occurs on a randomly chosen day from 15 through 25. A 100% check occurs on day 45, starting the next cycle. Dates are shown in UTC.
+- Automatic checks require AC power, a charge between **50% and 70% inclusive**, and a target above the daily limit. A skipped event stays skipped. Returning to the range does not trigger a retry.
+- Time off or asleep counts. The next available check handles an overdue event. A due full check supersedes a missed 80% check.
+- Choose **Charge to full now** or **Charge to 80% once** to bypass the calendar and eligibility window. The target must exceed both current charge and the daily limit.
+- The daily limit returns on detection of the target, unplugging after connection, a reboot, a 12-hour timeout or cancellation. A lower limit does not force the battery to discharge. Checks require a running monitor or menu. A brief unplug between checks may go unnoticed.
+- Pausing cancels a top-up. Resuming preserves the calendar. Manual top-ups and changes to the daily limit leave the existing schedule in place.
 
 ## Build and test
 
-Use current stable Rust with Cargo and the platform's linker. The engine uses only the Rust standard library. It receives numeric state and returns a JSON decision. It never opens a battery device. Dates, random interval selection and battery readings are provided by the platform adapters.
+Use stable Rust 1.89 or later and the native development libraries in the platform guides. The first build may download crates.
 
-    cargo test --locked --offline
-    cargo build --release --locked --offline
-    python3 linux/test_control.py
-    python3 macos/test_macos.py
+    cargo test --locked
+    cargo build --release --locked
+    cargo fmt --check
+    cargo clippy --locked --all-targets -- -D warnings
 
-Run these commands from the extracted source root. Use Python 3.10 or later. The Python tests use temporary data and mocked hardware. On Windows, use `python` and run the following command to build the app and test the MyASUS adapter with simulated firmware.
-
-    powershell.exe -NoProfile -File windows\build.ps1
-
-For the Linux package use `sh linux/build.sh` on Ubuntu. For the Mac menu use `sh macos/run.sh` on macOS. See the guides before enabling control. The platform helpers need different privileges and are not interchangeable.
-
-## Verification scope
-
-The Rust tests, simulated Windows worker, Windows preview and Python adapter tests passed on a Windows development host. The previous Linux version was exercised on a physical ASUS ZenBook. This release still needs live verification of charging behavior on each platform, the native Mac menu and the updated Linux package. The Windows distribution is unsigned.
-
-## License
-
-The original OptiCharge source is available under the [GNU General Public License version 3 only](LICENSE), SPDX identifier `GPL-3.0-only`. This program comes without warranty. Third-party tools including batt, rumps, GTK, PyGObject, Windows PowerShell and ASUS drivers are separate dependencies and retain their own licenses. No third-party firmware or driver is bundled.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development and validation notes.
+Tests exercise simulated hardware, scheduling, saved settings, MyASUS editing and recovery. They do not change a real charge limit. See [contributing](CONTRIBUTING.md) for hardware validation. This alpha has no hardware enforcement guarantee. Distribute matching source and [license](LICENSE) with binaries.

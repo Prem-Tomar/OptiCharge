@@ -4,7 +4,7 @@ ConditionPathExists=/var/lib/opticharge/limit
 
 [Service]
 Type=oneshot
-ExecStart=/usr/lib/opticharge/control.py reconcile
+ExecStart=/usr/bin/opticharge reconcile
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectHome=yes

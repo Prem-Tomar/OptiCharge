@@ -4,12 +4,11 @@ cd "$(dirname "$0")"
 pkg=$(mktemp -d)
 chmod 0755 "$pkg"
 trap 'rm -rf -- "$pkg"' EXIT
-cargo build --release --locked --offline --manifest-path ../Cargo.toml
+cargo build --release --locked --manifest-path ../Cargo.toml
 arch=$(dpkg --print-architecture)
 mkdir -p "$pkg/DEBIAN"
 sed "s/^Architecture: .*/Architecture: $arch/" control > "$pkg/DEBIAN/control"
-install -Dm755 ../target/release/opticharge-core "$pkg/usr/lib/opticharge/opticharge-core"
-install -Dm644 ../shared/policy.py "$pkg/usr/lib/opticharge/policy.py"
+install -Dm755 ../target/release/opticharge "$pkg/usr/bin/opticharge"
 install -Dm644 ../LICENSE "$pkg/usr/share/doc/opticharge/copyright"
 install -Dm755 postrm "$pkg/DEBIAN/postrm"
 install -Dm755 postinst "$pkg/DEBIAN/postinst"
@@ -18,14 +17,9 @@ install -Dm644 opticharge-ac.service "$pkg/usr/lib/systemd/system/opticharge-ac.
 install -Dm644 opticharge-ac.timer "$pkg/usr/lib/systemd/system/opticharge-ac.timer"
 install -d "$pkg/usr/lib/systemd/system/timers.target.wants"
 ln -s ../opticharge-ac.timer "$pkg/usr/lib/systemd/system/timers.target.wants/opticharge-ac.timer"
-install -Dm755 control.py "$pkg/usr/lib/opticharge/control.py"
-install -Dm755 opticharge.py "$pkg/usr/lib/opticharge/opticharge.py"
-install -Dm755 indicator.py "$pkg/usr/lib/opticharge/indicator.py"
 install -Dm644 opticharge-indicator.service "$pkg/usr/lib/systemd/user/opticharge-indicator.service"
 install -d "$pkg/usr/lib/systemd/user/graphical-session.target.wants"
 ln -s ../opticharge-indicator.service "$pkg/usr/lib/systemd/user/graphical-session.target.wants/opticharge-indicator.service"
-install -d "$pkg/usr/bin"
-ln -s ../lib/opticharge/opticharge.py "$pkg/usr/bin/opticharge"
 install -Dm644 opticharge.desktop "$pkg/usr/share/applications/io.local.OptiCharge.desktop"
 install -Dm644 opticharge.svg "$pkg/usr/share/icons/hicolor/scalable/apps/opticharge.svg"
 install -Dm644 README.md "$pkg/usr/share/doc/opticharge/README.md"
@@ -33,4 +27,4 @@ install -Dm644 opticharge.service "$pkg/usr/lib/systemd/system/opticharge.servic
 install -d "$pkg/usr/lib/systemd/system/multi-user.target.wants"
 ln -s ../opticharge.service "$pkg/usr/lib/systemd/system/multi-user.target.wants/opticharge.service"
 install -Dm755 resume "$pkg/usr/lib/systemd/system-sleep/opticharge"
-dpkg-deb --root-owner-group --build "$pkg" "opticharge_1.2.0~rc1_${arch}.deb"
+dpkg-deb --root-owner-group --build "$pkg" "opticharge_2.0.0~alpha1_${arch}.deb"

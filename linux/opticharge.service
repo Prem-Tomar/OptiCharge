@@ -5,7 +5,7 @@ After=systemd-modules-load.service local-fs.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/lib/opticharge/control.py restore
+ExecStart=/usr/bin/opticharge restore
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectHome=yes

@@ -1,32 +1,31 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //! Stateless policy engine. No hardware or filesystem access.
 #![forbid(unsafe_code)]
-use std::{env, process::ExitCode};
+use std::hash::{BuildHasher, RandomState};
 const DAY: i64 = 86_400;
 const TIMEOUT: i64 = 12 * 3600;
-const HELP: &str = "opticharge-core ACTION VALUE NOW DAY LEVEL AC FULL BOOT BASE AUTO DUE80 DUE100 BOOST EXPIRY CONNECTED\n\
-Action: save, once, cancel, pause, resume, check. Times are UTC seconds.\n\
-DAY is the next random day (15-25). LEVEL and AC accept -1 for unknown.\n\
-BOOT: -1 unavailable, 0 new boot, 1 same boot. Pass zero deadlines for a new plan.";
+pub fn next_day() -> i64 {
+    15 + (RandomState::new().hash_one(0u64) % 11) as i64
+}
 
 #[derive(Debug, Clone, Copy)]
-struct Plan {
-    base: i64,
-    auto: bool,
-    due: i64,
-    full: i64,
-    boost: i64,
-    expiry: i64,
-    connected: bool,
+pub struct Plan {
+    pub base: i64,
+    pub auto: bool,
+    pub due: i64,
+    pub full: i64,
+    pub boost: i64,
+    pub expiry: i64,
+    pub connected: bool,
 }
 #[derive(Clone, Copy)]
-struct Sample {
-    now: i64,
-    day: i64,
-    level: i64,
-    ac: i64,
-    full: bool,
-    boot: i64,
+pub struct Sample {
+    pub now: i64,
+    pub day: i64,
+    pub level: i64,
+    pub ac: i64,
+    pub full: bool,
+    pub boot: i64,
 }
 impl Plan {
     fn start_cycle(&mut self, r: Sample) {
@@ -38,12 +37,12 @@ impl Plan {
         self.expiry = r.now + TIMEOUT;
         self.connected = r.ac == 1;
     }
-    fn target(&self) -> i64 {
+    pub fn target(&self) -> i64 {
         self.base.max(self.boost)
     }
 
     // Positive event numbers are successful automatic checks, negative ones skips.
-    fn step(&mut self, action: &str, value: i64, r: Sample) -> Result<i64, &'static str> {
+    pub fn step(&mut self, action: &str, value: i64, r: Sample) -> Result<i64, &'static str> {
         let mut event = 0;
         let valid = (0..=32_503_680_000).contains(&r.now)
             && (15..=25).contains(&r.day)
@@ -134,68 +133,6 @@ impl Plan {
     }
 }
 
-fn execute(args: &[String]) -> Result<(), &'static str> {
-    if args.len() != 15 {
-        return Err(HELP);
-    }
-    let mut n = [0i64; 14];
-    for (slot, raw) in n.iter_mut().zip(&args[1..]) {
-        *slot = raw.parse().map_err(|_| "Expected integers.")?;
-    }
-    let [value, now, day, level, ac, is_full, boot, base, auto, due, full, boost, expiry, connected] =
-        n;
-    if [auto, is_full, connected].iter().any(|&v| v != 0 && v != 1) {
-        return Err("Expected 0 or 1.");
-    }
-    let mut p = Plan {
-        base,
-        auto: auto == 1,
-        due,
-        full,
-        boost,
-        expiry,
-        connected: connected == 1,
-    };
-    let event = p.step(
-        &args[0],
-        value,
-        Sample {
-            now,
-            day,
-            level,
-            ac,
-            full: is_full == 1,
-            boot,
-        },
-    )?;
-    println!(
-        r#"{{"base":{},"auto":{},"due":{},"full":{},"boost":{},"expiry":{},"connected":{},"target":{},"event":{}}}"#,
-        p.base,
-        p.auto,
-        p.due,
-        p.full,
-        p.boost,
-        p.expiry,
-        p.connected,
-        p.target(),
-        event
-    );
-    Ok(())
-}
-fn main() -> ExitCode {
-    let args: Vec<_> = env::args().skip(1).collect();
-    if args.first().map(String::as_str) == Some("--help") {
-        println!("{HELP}");
-        return ExitCode::SUCCESS;
-    }
-    match execute(&args) {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(msg) => {
-            eprintln!("{msg}");
-            ExitCode::from(2)
-        }
-    }
-}
 #[cfg(test)]
 mod tests {
     use super::*;

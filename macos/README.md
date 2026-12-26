@@ -1,24 +1,23 @@
 # OptiCharge for macOS
 
-This experimental menu-bar client targets Apple silicon MacBooks. It runs as the logged-in user. The Rust scheduler is shared with the other platforms. The separate [batt project](https://github.com/charlie0129/batt) handles charging because Apple's [built-in charge limits](https://support.apple.com/102338) do not provide a 60% choice on macOS Tahoe.
+**Use OptiCharge at your own risk.** The device owner should check compatibility and verify actual charging. This experimental AppKit menu has been type-checked for Apple silicon and Intel. It has not been run on a Mac. Charge control requires Apple silicon and a separate [batt installation](https://github.com/charlie0129/batt#installing-the-cli).
 
-## Preview
+## Build and preview
 
-Use macOS 15 or newer, native arm64 Python 3.10 or newer and a stable Rust toolchain with the Xcode command line tools. From the source root, run
+With stable Rust and the Xcode command line tools, run these from the project root.
 
-    sh macos/run.sh
+    cargo build --locked --release
+    target/release/opticharge status
+    target/release/opticharge
 
-The script builds the Rust program and installs the pinned rumps menu library into a local virtual environment. Internet access is needed for the Python packages. The menu reads the internal battery via ioreg. A clean profile starts in preview mode. For a read-only console check, use `python3 macos/opticharge.py --status`.
+The status command only reads data. On a fresh profile, the **OC** menu opens in preview. If a previous plan exists, the menu resumes it at launch. Quit the legacy client before starting this version.
 
-## Opt in to control
+## Control
 
-1. Follow the [batt CLI setup and compatibility instructions](https://github.com/charlie0129/batt#installing-the-cli). Install the tool and its daemon separately. Nothing in this distribution installs a privileged Mac helper. Check that `batt status` works as your normal user. Charging requires permission for your user to run `batt limit` without an interactive password prompt.
-2. OptiCharge looks for the CLI at /opt/homebrew/bin/batt or /usr/local/bin/batt. Review the backend's power management and charging settings. Avoid competing controllers.
-3. Choose a daily limit in the OC menu and save. This calls `batt limit N`. A setting of 100 removes the upper limit. If the backend rejects the request, the plan is not saved.
-4. To start the menu at the next login, run `python3 macos/login.py enable`. Leave the source folder in place. The menu evaluates the plan every minute while open. Checks resume at next launch. A temporary target may persist if the app is interrupted until it runs again. Quit from the menu to return to the daily ceiling.
+Set up batt and its daemon separately. Verify that your user can run batt without an interactive password prompt. OptiCharge looks for /opt/homebrew/bin/batt or /usr/local/bin/batt and calls `batt limit N`. Choose a daily limit with the menu slider and save. A rejected request leaves the previous plan in place.
 
-A backend can enforce its own charging rules, including macOS maintenance behavior. The health estimate uses the reported raw capacity when available. The interface has been exercised with simulated I/O only. Native menu, permissions, and charging require verification on a Mac.
+The menu checks the schedule once per minute. A temporary setting may persist if the menu is interrupted. Quit from the menu to cancel an active top-up. To enable automatic launch at the next login, keep the executable in place and run `target/release/opticharge login-on`. This replaces the per-user io.opticharge.menu launch agent, including the legacy version.
 
 ## Remove
 
-Quit the app. Run `python3 macos/login.py disable`. Choose your previous ceiling through batt or use `batt limit 100` to remove the cap. Remove the OptiCharge folder under ~/Library/Application Support if you no longer want the plan. Uninstall batt separately if desired.
+Choose **Disable control and request 100%** while batt is still available. Quit the menu, run `target/release/opticharge login-off` and remove the app. The plan is stored under ~/Library/Application Support/OptiCharge. Restore any previous batt preference manually. Uninstall batt separately if desired.
