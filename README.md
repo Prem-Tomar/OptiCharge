@@ -1,5 +1,8 @@
 # OptiCharge
 
+> [!WARNING]
+> **Use OptiCharge at your own risk.** As the device owner, you are responsible for checking compatibility and verifying that charging stops at the selected limit. Firmware or another power manager may ignore or override a request. OptiCharge is provided without warranty to the extent permitted by applicable law. See [GPLv3 sections 15–16](LICENSE).
+
 OptiCharge manages a daily charge ceiling and occasional higher charges. A small Rust executable makes the scheduling decisions on Windows, Linux and macOS. Each platform handles the desktop UI, battery readings and hardware requests locally.
 
 **1.2.0-rc.1 · GPL-3.0-only** · This source distribution is a release candidate. Hardware support varies. Always verify the charging behavior of your own device before relying on it.
